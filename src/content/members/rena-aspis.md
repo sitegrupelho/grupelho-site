@@ -1,6 +1,6 @@
 ---
 name: renata lima aspis
-heading: rena aspis
+heading: renata lima aspis
 order: 1
 photo: /src/assets/media/members/rena-aspis.jpeg
 ---
