@@ -1,0 +1,123 @@
+---
+// Shared page shell: fixed background drawing, styles, carousel script.
+import '../styles/site.css';
+import { sized } from '../lib/media';
+
+interface Props {
+  title: string;
+  background?: string;
+  backgroundFit?: 'cover' | 'contain';
+  backgroundPosition?: string;
+}
+
+const { title, background = '', backgroundFit = 'cover', backgroundPosition = 'center' } = Astro.props;
+
+const label = await sized('/src/assets/media/site/section-label.png', 800);
+const frame = await sized('/src/assets/media/site/member-frame.png', 420);
+const bg = background ? await sized(background, 2400) : null;
+const bgColour = backgroundFit === 'contain' ? '#fff ' : '';
+const bgRule = bg
+  ? `body::before { background: ${bgColour}url("${bg.src}") ${backgroundPosition} / ${backgroundFit} no-repeat; }`
+  : '';
+---
+
+<!doctype html>
+<html lang="pt" style={`--label-img: url("${label.src}"); --frame-img: url("${frame.src}");`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {bg && <link rel="preload" as="image" href={bg.src} />}
+    {bgRule && <style set:html={bgRule} />}
+  </head>
+  <body>
+    <slot name="header" />
+    <main>
+      <slot />
+    </main>
+    <dialog class="player" id="video-player">
+      <form method="dialog"><button aria-label="Fechar">×</button></form>
+      <div class="frame"></div>
+    </dialog>
+    <script>
+      // YouTube videos play inside the page, but nothing is loaded from YouTube until someone presses play.
+      function youtubeId(url: string) {
+        return url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/)?.[1];
+      }
+      function youtubeFrame(id: string) {
+        const frame = document.createElement('iframe');
+        frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        frame.title = 'YouTube';
+        return frame;
+      }
+      // A paragraph that is only a YouTube link (as on the GFEDi page) becomes a player box.
+      document.querySelectorAll<HTMLAnchorElement>('.prose p > a:only-child').forEach((link) => {
+        if (youtubeId(link.href) && link.parentElement?.textContent?.trim() === link.textContent?.trim()) {
+          link.classList.add('video', 'noposter');
+          link.dataset.youtube = '';
+          link.innerHTML = '<span class="play">▶</span>';
+        }
+      });
+      const player = document.getElementById('video-player') as HTMLDialogElement;
+      player.addEventListener('close', () => player.querySelector('.frame')!.replaceChildren());
+      document.addEventListener('click', (e) => {
+        const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-youtube]');
+        const id = link && youtubeId(link.href);
+        if (!link || !id) return;
+        e.preventDefault();
+        if (link.classList.contains('video')) {
+          const box = document.createElement('div');
+          box.className = 'video playing';
+          box.append(youtubeFrame(id));
+          link.replaceWith(box); // plays where the still image was
+        } else {
+          player.querySelector('.frame')!.replaceChildren(youtubeFrame(id)); // carousel tiles open a player on top
+          player.showModal();
+        }
+      });
+
+      // Carousel arrows: move to the next or previous tile, looping at the ends.
+      // Tiles have different widths and the track snaps to tile edges, so the target must be a tile's own
+      // position: a fixed step lands between tiles and the snapping pulls the track straight back.
+      function carouselStep(track: HTMLElement, dir: number) {
+        const starts = Array.from(track.children, (tile) => (tile as HTMLElement).offsetLeft - track.offsetLeft);
+        const max = track.scrollWidth - track.clientWidth;
+        const now = track.scrollLeft;
+        let left: number;
+        if (dir > 0) {
+          left = now >= max - 4 ? 0 : Math.min(starts.find((start) => start > now + 4) ?? 0, max);
+        } else {
+          left = now <= 4 ? max : (starts.filter((start) => start < now - 4).pop() ?? 0);
+        }
+        track.scrollTo({ left, behavior: 'smooth' });
+      }
+      document.addEventListener('click', (e) => {
+        const button = (e.target as HTMLElement).closest('.carousel > button');
+        const track = button?.parentElement?.querySelector<HTMLElement>('.track');
+        if (button && track) carouselStep(track, button.classList.contains('next') ? 1 : -1);
+      });
+      // Home carousels move on their own, each in the opposite direction to the one above.
+      // They pause under the pointer or keyboard focus, and stay still when reduced motion is requested.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLElement>('.carousel:not(.slides)').forEach((carousel, i) => {
+          const track = carousel.querySelector<HTMLElement>('.track');
+          if (!track) return;
+          const dir = i % 2 ? -1 : 1;
+          let paused = false;
+          if (dir < 0) track.scrollLeft = track.scrollWidth;
+          for (const name of ['mouseenter', 'focusin', 'touchstart']) {
+            carousel.addEventListener(name, () => (paused = true), { passive: true });
+          }
+          for (const name of ['mouseleave', 'focusout']) {
+            carousel.addEventListener(name, () => (paused = false));
+          }
+          setInterval(() => {
+            if (!paused && !document.hidden) carouselStep(track, dir);
+          }, 1800 + i * 250);
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,60 @@
+---
+// One inner page: optional banner, videos, text, photo mosaic, back button.
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Tile from '../components/Tile.astro';
+import { sized } from '../lib/media';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const settings = (await getEntry('settings', 'settings'))!.data;
+const { Content } = await render(page);
+const data = page.data;
+const banner = data.banner ? await sized(data.banner, 1040) : null;
+const posters = await Promise.all(data.videos.map((v) => (v.poster ? sized(v.poster, 1280) : null)));
+---
+
+<Layout
+  title={`${data.title} | ${settings.site_title}`}
+  background={data.background}
+  backgroundFit={data.background_fit}
+  backgroundPosition={data.background_position}
+>
+  <header class="top" slot="header"><a class="home-link" href="/">{settings.site_title}</a></header>
+
+  <h1>{data.title}</h1>
+  {banner && <img class="banner" src={banner.src} width={banner.width} height={banner.height} alt="" />}
+
+  {
+    data.videos.map((video, i) => {
+      const poster = posters[i];
+      if (video.youtube && poster) {
+        return (
+          <a class="video" href={video.youtube} data-youtube>
+            <img src={poster.src} width={poster.width} height={poster.height} alt={video.title} loading="lazy" />
+            <span class="play">▶</span>
+          </a>
+        );
+      }
+      if (video.youtube) {
+        return (
+          <a class="video noposter" href={video.youtube} data-youtube aria-label={video.title || 'Vídeo'}>
+            <span class="play">▶</span>
+          </a>
+        );
+      }
+      // Not on YouTube yet: show the still image only.
+      return poster && <span class="video"><img src={poster.src} width={poster.width} height={poster.height} alt={video.title} loading="lazy" /></span>;
+    })
+  }
+
+  <div class="prose"><Content /></div>
+
+  {data.gallery.length > 0 && <div class="masonry">{data.gallery.map((image) => <Tile image={image} linkToFull />)}</div>}
+
+  <p class="back"><a class="button" href="/">{settings.back_label}</a></p>
+</Layout>

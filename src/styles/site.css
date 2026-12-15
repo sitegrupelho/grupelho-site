@@ -1,0 +1,107 @@
+/* Site styles. Layout only: all text and images come from src/content/. */
+:root { --ink: #443E2B; --sand: #BBAD84; --olive: #625A41; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); font: 16px/1.5 "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif; background: #d8d0bc; }
+/* The page's drawing stays fixed behind the content, unaltered. Each page sets its own image. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; }
+h1, h2, h3, h4, nav, .home-link, .member, .button, .contact button { font-family: Jura, "Avenir Next", Avenir, "Helvetica Neue", sans-serif; }
+a { color: inherit; }
+.top { padding: 1rem 1.5rem; }
+.home-link { font-size: 1.3rem; text-decoration: none; letter-spacing: .1em; }
+main { max-width: 1000px; margin: 0 auto; padding: 0 1.5rem 5rem; }
+h1 { font-weight: 400; letter-spacing: .12em; text-align: center; margin: 2rem 0; }
+
+/* Hamburger menu, top right, as on Wix. */
+.menu { position: fixed; top: 1.2rem; right: 1.5rem; z-index: 5; text-align: right; }
+.menu summary { list-style: none; cursor: pointer; display: inline-block; padding: .6rem .3rem; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary span, .menu summary span::before, .menu summary span::after { display: block; width: 40px; height: 3px; background: var(--ink); content: ""; }
+.menu summary span::before { transform: translateY(-11px); }
+.menu summary span::after { transform: translateY(8px); }
+.menu nav { display: grid; gap: .6rem; margin-top: .8rem; padding: 1.2rem 1.6rem; background: rgba(241, 236, 223, .95); }
+.menu nav a { text-decoration: none; letter-spacing: .12em; }
+.menu nav a:hover { text-decoration: underline; }
+
+/* Opening screen: only the drawing and the logo, low on the right. The rest starts below the fold. */
+.hero { position: relative; height: 100vh; margin: 0 calc(50% - 50vw); }
+.hero .logo { position: absolute; right: 17%; bottom: 16%; width: clamp(195px, 19.5vw, 312px); }
+.hero .logo img { display: block; width: 100%; height: auto; }
+
+.label { text-align: center; margin: 5rem 0 2rem; font-weight: 600; font-size: 1.6rem; letter-spacing: .3em; }
+.label span { display: inline-block; padding: 1.6rem 3rem; background: var(--label-img) center / 100% 100% no-repeat; }
+
+/* Quienes: scattered, not a grid. Offsets cycle on different periods so no two neighbours match. */
+.members { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.6rem 3.4rem; padding: 2rem 0 4rem; margin: 0 calc(50% - 46vw); }
+.member { --dx: 0px; --dy: 0px; --rot: 0deg; --size: 150px; width: var(--size); text-align: center; text-decoration: none; font-weight: 600; letter-spacing: .05em;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); transition: transform .25s; }
+.member:hover, .member:focus-visible { transform: translate(var(--dx), var(--dy)) rotate(0deg) scale(1.12); z-index: 1; }
+.member:nth-child(2n) { --dy: 46px; }
+.member:nth-child(3n) { --dy: -34px; }
+.member:nth-child(4n+1) { --dx: 22px; --rot: -7deg; }
+.member:nth-child(5n+2) { --dx: -26px; --rot: 9deg; }
+.member:nth-child(7n+3) { --dy: 78px; --rot: -12deg; }
+.member:nth-child(7n+6) { --dy: -58px; --rot: 5deg; }
+.member:nth-child(11n+5) { --dx: 40px; --rot: 14deg; }
+.photo { display: grid; place-items: center; width: var(--size); height: var(--size); margin: 0 auto .3rem; background: var(--frame-img) center / contain no-repeat; }
+.photo img { width: 58%; height: 58%; object-fit: cover; border-radius: 50%; }
+
+figure { margin: 0; position: relative; }
+figure img { display: block; width: 100%; height: auto; }
+
+/* Carousels (home sections): tiles alternate square and wide, as on Wix; captions show on hover. */
+.carousel { position: relative; margin: 1.5rem 0; }
+.carousel .track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.carousel .track::-webkit-scrollbar { display: none; }
+.carousel figure { flex: 0 0 auto; height: 235px; width: 229px; scroll-snap-align: start; overflow: hidden; }
+.carousel figure:nth-child(even) { width: 480px; }
+.carousel figure img { height: 100%; object-fit: cover; transition: transform .4s; }
+.carousel figure:hover img { transform: scale(1.05); }
+.carousel figcaption { position: absolute; inset: auto 0 0 0; padding: .6rem .8rem; background: rgba(68, 62, 43, .78); color: #fff; font-size: .85rem; white-space: pre-line; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.carousel figure:hover figcaption, .carousel figure:focus-within figcaption { opacity: 1; }
+@media (hover: none) { .carousel figcaption { opacity: 1; } }
+.carousel > button { position: absolute; top: 50%; z-index: 1; width: 2.4rem; height: 2.4rem; margin-top: -1.2rem; border: 0; border-radius: 50%; background: rgba(241, 236, 223, .9); color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.carousel .prev { left: .8rem; }
+.carousel .next { right: .8rem; }
+.carousel.slides figure, .carousel.slides figure:nth-child(even) { width: 100%; height: min(70vh, 600px); }
+.carousel.slides figure img { object-fit: contain; }
+
+/* Inner page galleries: columns with each photo at its own proportions, as on Wix. */
+.masonry { columns: 4 180px; column-gap: 6px; margin: 1.5rem 0; }
+.masonry figure { break-inside: avoid; margin-bottom: 6px; }
+/* Incontri: large year drawings straight on the page background, no frame. */
+.numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 1.5rem; margin: 1.5rem calc(50% - 46vw) 4rem; }
+.numbers figure { width: clamp(180px, 19vw, 270px); transition: transform .2s; }
+.numbers figure:hover { transform: scale(1.08); }
+.numbers figcaption { display: none; }  /* the Wix titles are just position numbers */
+
+.play { position: absolute; top: .5rem; left: .5rem; padding: .1rem .5rem; background: rgba(68, 62, 43, .8); color: #fff; border-radius: 1rem; }
+video { display: block; width: 100%; max-height: 80vh; margin: 1.5rem 0 .3rem; background: #000; }
+.button, .contact button { display: inline-block; padding: .5rem 2.5rem; border: 0; border-radius: 2rem; background: var(--olive); color: #fff; text-decoration: none; letter-spacing: .1em; cursor: pointer; }
+dialog { max-width: min(640px, 92vw); max-height: 88vh; padding: 2rem; border: 0; background: #f1ecdf; color: var(--ink); }
+dialog::backdrop { background: rgba(68, 62, 43, .6); }
+dialog form { text-align: right; margin: -1rem -1rem 0 0; }
+dialog form button { border: 0; background: none; font-size: 1.8rem; cursor: pointer; color: inherit; }
+.center { text-align: center; }
+.footer-gif { width: 200px; height: auto; }
+.banner { display: block; max-width: min(100%, 520px); height: auto; margin: 0 auto 1.5rem; }
+.contact-frame { display: block; width: 100%; max-width: 680px; height: 620px; margin: 0 auto; border: 0; }
+.video { display: block; position: relative; max-width: 720px; margin: 1.5rem auto; }
+.video img { display: block; width: 100%; height: auto; }
+.video .play { inset: 0; margin: auto; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; font-size: 1.8rem; padding: 0 0 0 .3rem; border-radius: 50%; }
+.video.noposter, .video.playing { aspect-ratio: 16 / 9; background: var(--ink); }
+.video iframe, .player iframe { display: block; width: 100%; height: 100%; border: 0; }
+dialog.player { width: min(960px, 94vw); max-width: none; padding: 0; background: #000; overflow: visible; }
+dialog.player form { position: absolute; right: 0; top: -2.6rem; margin: 0; }
+dialog.player form button { color: #fff; }
+dialog.player .frame { aspect-ratio: 16 / 9; }
+.back { text-align: center; margin-top: 3rem; }
+.prose { max-width: 720px; margin: 0 auto; overflow-wrap: anywhere; }
+.about-languages { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+.about-languages .button { padding: .3rem 1.2rem; font-size: .85rem; }
+@media (max-width: 640px) {
+  .carousel figure, .carousel figure:nth-child(even) { width: 78vw; }
+  .members { gap: 1.6rem 1.2rem; margin: 0; }
+  .member { --size: 120px !important; }
+  .numbers figure { width: 42vw; }
+}

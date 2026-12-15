@@ -1,0 +1,13 @@
+# build output and caches
+dist/
+.astro/
+node_modules/
+
+# reference scrape: originals and videos are too large for the repository (kept on the group's Drive)
+# The Wix scrape (reference only; holds original upload file names). Kept locally, not published.
+source/
+# throwaway first render
+preview/
+
+.DS_Store
+.env

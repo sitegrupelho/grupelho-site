@@ -1,0 +1,156 @@
+---
+// Home page: opening screen, members, three carousels, Incontri tiles, contact form.
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Tile from '../components/Tile.astro';
+import { sized } from '../lib/media';
+
+const settings = (await getEntry('settings', 'settings'))!.data;
+const home = (await getEntry('home', 'home'))!.data;
+const members = (await getCollection('members')).sort((a, b) => a.data.order - b.data.order);
+const about = await getCollection('about');
+
+const logo = await sized('/src/assets/media/site/logo.png', 640);
+const footerGif = await sized('/src/assets/media/site/home-decoration-1.gif', 500);
+const photos = await Promise.all(members.map((m) => sized(m.data.photo, 360)));
+const bios = await Promise.all(members.map((m) => render(m)));
+const aboutTexts = await Promise.all(about.map((a) => render(a)));
+
+const anchors: Record<string, string> = {
+  top: '#top',
+  about: '#about-pt',
+  members: '#quienes',
+  incontri: '#incontri',
+  contact: '#contato',
+};
+// The contact entry only makes sense once the form exists.
+const menu = settings.menu.filter((item) => item.target !== 'contact' || settings.jotform_form_id);
+const hrefFor = (target: string) => anchors[target] ?? `#${target}`;
+---
+
+<Layout title={`Início | ${settings.site_title}`} background="/src/assets/media/site/background.png">
+  <details class="menu" slot="header">
+    <summary aria-label="Menu"><span></span></summary>
+    <nav>
+      {menu.map((item) => <a href={hrefFor(item.target)}>{item.label}</a>)}
+    </nav>
+  </details>
+
+  <section class="hero" id="top">
+    <a class="logo" href="#about-pt"><img src={logo.src} width={logo.width} height={logo.height} alt="grupelho" /></a>
+  </section>
+
+  <h2 class="label" id="quienes"><span>{home.members_title}</span></h2>
+  <div class="members">
+    {
+      members.map((member, i) => (
+        <a class="member" href={`#${member.id}`}>
+          <span class="photo">
+            <img src={photos[i].src} width={photos[i].width} height={photos[i].height} alt="" loading="lazy" decoding="async" />
+          </span>
+          <span>{member.data.name}</span>
+        </a>
+      ))
+    }
+  </div>
+
+  {
+    home.sections.map((section, i) => (
+      <>
+        <h2 class="label" id={`section-${i + 1}`}>
+          <span>{section.title}</span>
+        </h2>
+        <div class="carousel">
+          <button class="prev" aria-label="Anterior">‹</button>
+          <div class="track">
+            {section.tiles.map((tile) => (
+              <Tile
+                image={tile.image}
+                caption={tile.title}
+                href={tile.link || tile.youtube}
+                youtube={!tile.link && Boolean(tile.youtube)}
+                video={Boolean(tile.youtube || tile.video_file)}
+              />
+            ))}
+          </div>
+          <button class="next" aria-label="Seguinte">›</button>
+        </div>
+      </>
+    ))
+  }
+
+  <h2 class="label" id="incontri"><span>{home.incontri_title}</span></h2>
+  <div class="numbers">
+    {home.incontri.map((tile) => <Tile image={tile.image} href={tile.link} />)}
+  </div>
+
+  {
+    settings.jotform_form_id && (
+      <>
+        <h2 class="label" id="contato">
+          <span>{home.contact_title}</span>
+        </h2>
+        <iframe
+          class="contact-frame"
+          title={home.contact_title}
+          loading="lazy"
+          src={`https://form.jotform.com/${settings.jotform_form_id}`}
+        />
+      </>
+    )
+  }
+
+  <p class="center"><img class="footer-gif" src={footerGif.src} width={footerGif.width} height={footerGif.height} alt="" loading="lazy" /></p>
+
+  {
+    members.map((member, i) => {
+      const { Content } = bios[i];
+      return (
+        <dialog id={member.id}>
+          <form method="dialog">
+            <button aria-label="Fechar">×</button>
+          </form>
+          <h2>{member.data.heading}</h2>
+          <Content />
+        </dialog>
+      );
+    })
+  }
+  {
+    about.map((text, i) => {
+      const { Content } = aboutTexts[i];
+      return (
+        <dialog id={`about-${text.id}`}>
+          <form method="dialog">
+            <button aria-label="Fechar">×</button>
+          </form>
+          <h2>{text.data.heading}</h2>
+          <Content />
+          <p class="about-languages">
+            {settings.about_languages.map((l) => (
+              <a class="button" href={`#about-${l.lang}`}>
+                {l.label}
+              </a>
+            ))}
+          </p>
+        </dialog>
+      );
+    })
+  }
+
+  <script>
+    // Member bios and the "grupelho" text open as dialogs, as the Wix pop-ups did.
+    function openDialog(id: string) {
+      const dialog = document.getElementById(id);
+      if (!(dialog instanceof HTMLDialogElement)) return false;
+      document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+      dialog.showModal();
+      return true;
+    }
+    document.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (link && openDialog(decodeURIComponent(link.getAttribute('href')!.slice(1)))) e.preventDefault();
+    });
+    if (location.hash) openDialog(decodeURIComponent(location.hash.slice(1)));
+  </script>
+</Layout>

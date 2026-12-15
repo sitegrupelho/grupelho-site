@@ -1,0 +1,267 @@
+# Pages CMS configuration (https://pagescms.org). Describes the forms editors see.
+# The fields here must match the content model in src/content.config.ts.
+
+media:
+  input: src/assets/media
+  output: /src/assets/media
+  categories: [image]
+  rename: safe
+  maxsize: 25MB # the build shrinks images, but very large files make the repository heavy
+
+content:
+  - name: members
+    label: Quienes (pessoas)
+    type: collection
+    path: src/content/members
+    format: yaml-frontmatter
+    filename: '{primary}.md'
+    view:
+      fields: [name, order]
+      primary: name
+      sort: [order, name]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: name
+        label: Nome
+        description: Aparece debaixo da foto.
+        type: string
+        required: true
+      - name: heading
+        label: Título da biografia
+        description: Aparece no topo da janela com o texto.
+        type: string
+        required: true
+      - name: order
+        label: Posição
+        description: 1 é a primeira foto. Números maiores aparecem mais abaixo.
+        type: number
+        required: true
+      - name: photo
+        label: Foto
+        type: image
+        required: true
+        options:
+          path: src/assets/media/members
+      - name: body
+        label: Biografia
+        type: rich-text
+
+  - name: pages
+    label: Páginas
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    filename: '{primary}.md'
+    operations:
+      rename: false # the file name is the page address; renaming would break links
+    view:
+      fields: [title]
+      primary: title
+      sort: [title]
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: banner
+        label: Imagem no topo
+        type: image
+        options:
+          path: src/assets/media/pages
+      - name: videos
+        label: Vídeos
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Título
+            type: string
+          - name: youtube
+            label: Endereço no YouTube
+            description: 'Exemplo: https://youtu.be/XXXXXXXXXXX'
+            type: string
+          - name: poster
+            label: Imagem de capa
+            type: image
+            options:
+              path: src/assets/media/pages
+          - name: file
+            label: Arquivo original
+            description: Só para referência. Não muda nada no site.
+            type: string
+            readonly: true
+      - name: body
+        label: Texto
+        type: rich-text
+      - name: gallery
+        label: Fotos
+        description: Aparecem em mosaico, na ordem desta lista.
+        type: image
+        options:
+          multiple: true
+          path: src/assets/media/pages
+      - name: background
+        label: Imagem de fundo
+        type: image
+        options:
+          path: src/assets/media/site/backgrounds
+      - name: background_fit
+        label: Ajuste do fundo
+        type: select
+        options:
+          values:
+            - value: cover
+              label: Preencher a tela
+            - value: contain
+              label: Mostrar a imagem inteira
+      - name: background_position
+        label: Posição do fundo
+        description: 'Em inglês: center, top, bottom, left, right.'
+        type: string
+
+  - name: home
+    label: Página inicial
+    type: file
+    path: src/content/home.yml
+    format: yaml
+    fields:
+      - name: members_title
+        label: Título da seção de pessoas
+        type: string
+        required: true
+      - name: sections
+        label: Seções com carrossel
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{title}'
+        fields:
+          - name: title
+            label: Título
+            type: string
+            required: true
+          - name: tiles
+            label: Imagens
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{index}. {title}'
+            fields:
+              - name: title
+                label: Título
+                type: string
+              - name: image
+                label: Imagem
+                type: image
+                required: true
+                options:
+                  path: src/assets/media/home
+              - name: link
+                label: Página de destino
+                description: 'Exemplo: /slam-1/'
+                type: string
+              - name: youtube
+                label: Vídeo no YouTube
+                description: Só quando a imagem abre um vídeo em vez de uma página.
+                type: string
+              - name: video_file
+                label: Arquivo original do vídeo
+                type: string
+                readonly: true
+      - name: incontri_title
+        label: Título da seção Incontri
+        type: string
+        required: true
+      - name: incontri
+        label: Imagens do Incontri
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{index}. {link}'
+        fields:
+          - name: image
+            label: Imagem
+            type: image
+            required: true
+            options:
+              path: src/assets/media/home/incontri
+          - name: link
+            label: Página de destino
+            description: 'Exemplo: /incontri-2014/'
+            type: string
+      - name: contact_title
+        label: Título da seção de contato
+        type: string
+        required: true
+
+  - name: about
+    label: Texto "grupelho"
+    type: collection
+    path: src/content/about
+    format: yaml-frontmatter
+    operations:
+      create: false
+      rename: false
+      delete: false
+    view:
+      fields: [heading]
+      primary: heading
+    fields:
+      - name: heading
+        label: Título
+        type: string
+        required: true
+      - name: body
+        label: Texto
+        type: rich-text
+
+  - name: settings
+    label: Configurações
+    type: file
+    path: src/content/settings.yml
+    format: yaml
+    fields:
+      - name: site_title
+        label: Nome do site
+        type: string
+        required: true
+      - name: back_label
+        label: Texto do botão de voltar
+        type: string
+        required: true
+      - name: jotform_form_id
+        label: Número do formulário Jotform
+        description: Deixe vazio para esconder o formulário de contato.
+        type: string
+      - name: menu
+        label: Menu
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Texto
+            type: string
+            required: true
+          - name: target
+            label: Destino
+            description: 'Não mudar: top, about, members, section-1, section-2, section-3, incontri, contact.'
+            type: string
+            required: true
+      - name: about_languages
+        label: Idiomas do texto "grupelho"
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Texto
+            type: string
+            required: true
+          - name: lang
+            label: Código
+            type: string
+            required: true

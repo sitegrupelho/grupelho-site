@@ -1,0 +1,32 @@
+---
+// One picture in a carousel, mosaic or tile row. Links to a page, a YouTube video, or the large image.
+import { sized } from '../lib/media';
+
+interface Props {
+  image: string;
+  caption?: string;
+  href?: string;
+  video?: boolean;
+  thumb?: number;
+  linkToFull?: boolean;
+  youtube?: boolean; // the link is a YouTube video: play it in the page
+}
+
+const { image, caption = '', href = '', video = false, thumb = 640, linkToFull = false, youtube = false } = Astro.props;
+const small = await sized(image, thumb);
+const target = href || (linkToFull ? (await sized(image, 1600)).src : '');
+---
+
+<figure>
+  {
+    target ? (
+      <a href={target} data-youtube={youtube ? '' : undefined}>
+        <img src={small.src} width={small.width} height={small.height} alt={caption} loading="lazy" decoding="async" />
+        {video && <span class="play">▶</span>}
+      </a>
+    ) : (
+      <img src={small.src} width={small.width} height={small.height} alt={caption} loading="lazy" decoding="async" />
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
