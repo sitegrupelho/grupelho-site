@@ -4,11 +4,7 @@ background: "/src/assets/media/site/backgrounds/group-49-2.png"
 background_fit: "cover"
 background_position: "center"
 banner: "/src/assets/media/pages/slam-1/image-1.png"
-videos:
-  - title: ""
-    youtube: ""
-    file: "slam-1.mp4"
-    poster: "/src/assets/media/pages/slam-1/video-poster-1.jpg"
+videos: []
 gallery:
   - "/src/assets/media/pages/slam-1/001.jpg"
   - "/src/assets/media/pages/slam-1/002.jpg"
