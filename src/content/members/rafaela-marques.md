@@ -1,0 +1,12 @@
+---
+name: "Rafaela Marques"
+heading: "Rafaela Marques"
+order: 8
+photo: "/src/assets/media/members/rafaela-marques.jpg"
+---
+
+Nascida em Belo Horizonte, criada em uma periferia nos seus arredores, vivi entre a capital e o bairro dormitório até os 18 anos. Apesar de, à época, não saber conscientemente o que significava “cidade dormitório”, estive imersa nesse saber durante toda minha infância e juventude, nunca me senti pertencente à cidade de Sabará; até hoje sou “belorizontina”. Acho que não por acaso, estudei o conceito de espacialidade na filosofia de Merleau-Ponty durante os anos de mestrado e doutorado em filosofia na UFSCar (2015-2023). Estudante de escola pública por toda minha vida, preteri a UFMG no momento de escolher aonde ir para me graduar em filosofia. Para evitar a vida de horas e horas em transporte coletivo diariamente, me mudei para São João del Rei e, entre 2010 e 2014, estudei na UFSJ, onde tive uma ótima formação na licenciatura - fato que depois descobri ser muito raro, pelo menos para as pessoas com quem cruzei no decorrer da pós-graduação -, muito graças à professora Maria José Netto de Andrade e ao PIBID, do qual fui bolsista por dois anos. Minhas vivências na graduação (como tinha ocorrido quando eu morava em Sabará/Belo Horizonte) motivaram, em grande medida, boa parte dos meus interesses de pesquisa e trabalho. O fato de não ter estudado nenhuma filósofa de forma institucionalizada foi um catalisador, ainda que inconsciente eu acredito, para que eu me interessasse por teorias feministas, sendo minha referência inicial Simone de Beauvoir. Trabalho também, prática e teoricamente, com filosofia da educação, educação e filosofia, bell hooks, Paulo Freire e outras referências. Nas idas e vindas geográficas, acadêmicas e da vida cotidiana me deparei com o grupelho e tive a felicidade de fazer parte das reuniões e dos grupos de trabalho e escrita entre 2023 e início de 2025.
+
+Sou professora no ensino médio e superior. Hoje atuo como substituta no CEFET-MG campus Timóteo, onde leciono filosofia para as duas primeiras séries do EM e para os cursos de graduação em Arquitetura (Estética), Engenharia de Computação e Engenharia Metalúrgica (Filosofia da Tecnologia). Não tenho redes sociais. Amo cinema, ler literatura e escrever, talvez por isso eu tenha me arriscado em fazer “textos sobre cinema”, principalmente com um pano de fundo feminista. No lattes tem tudo referenciado.
+
+Lattes: [**[http://lattes.cnpq.br/3913396040221427](http://lattes.cnpq.br/3913396040221427)**](http://lattes.cnpq.br/3913396040221427)
