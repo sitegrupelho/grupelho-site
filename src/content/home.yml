@@ -57,7 +57,7 @@ sections:
       - title: "1ª Bienal Internacional de Filosofia Prática [2018]"
         image: "/src/assets/media/home/particypeichons/02-xi-encontro-de-pesquisa-em-educacao-2015.png"
         link: ""
-        youtube: ""
+        youtube: "https://youtu.be/05RZaHLCnws"
         video_file: "2018.mp4"
       - title: "do caos ao cais - cidade e pandemia [2020]"
         image: "/src/assets/media/home/particypeichons/06-do-caos-ao-cais-cidade-e-pandemia-2020.png"
