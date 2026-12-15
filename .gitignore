@@ -11,3 +11,4 @@ preview/
 
 .DS_Store
 .env
+.wrangler/

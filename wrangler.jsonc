@@ -1,0 +1,9 @@
+// Cloudflare deployment: serve the built site in dist/ as static files.
+// "name" must match the project's name in the Cloudflare dashboard.
+{
+  "name": "grupelho",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
